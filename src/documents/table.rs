@@ -59,9 +59,10 @@ impl TableBuilder {
     /// ### Добавляем строку таблицы
     /// 
     /// > **Внимание!** Значения ячеек не переводятся автоматически!
-    pub fn row<T: Display>(mut self, cels: impl IntoIterator<Item = T>) -> Self {
+    pub fn row<T: Display>(mut self, cells: impl IntoIterator<Item = T>) -> Self {
         let mut out = String::with_capacity(32);
-        let row = cels.into_iter().map(|v| {
+        let row = cells.into_iter().map(|v| {
+            out.clear();
             write_escaped(&mut out, v);
             Child::Text(out.clone())
         }).collect();
