@@ -1,12 +1,12 @@
-use debugging::session::debug_session::{DebugSession, LogLevel};
+use debugging::session::{DebugSession, LogLevel};
 use sal_core::dbg::Dbg;
 
-use crate::{Translation, colspan, documents::{Document, br, button, div, form, h2, h4, label, strong, table, tbody, td, textarea, th, thead, tr}, img, svg, tests::chart};
+use crate::{Translation, colspan, documents::{Document, br, button, div, form, h2, h4, label, strong, table, tbody, td, textarea, th, thead, tr}, tests::chart};
 ///
 /// Testing all basic functioms of the html builder
 #[test]
 fn basic() {
-    DebugSession::new().filter(LogLevel::Debug).init();
+    DebugSession::new().filter(LogLevel::Debug).init().unwrap();
     let css = std::fs::read_to_string("style.css").unwrap();
     let dbg = Dbg::own("basic-test");
     log::debug!("{dbg} | css loaded from 'style.css'");
