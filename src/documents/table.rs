@@ -47,11 +47,10 @@ impl TableBuilder {
     ///
     /// ### Добавляем шапку таблицы
     pub fn header<T: Display>(mut self, cols: impl IntoIterator<Item = T>) -> Self {
-        let mut out = String::with_capacity(32);
         self.header = cols.into_iter().map(|v| {
-            out.clear();
+            let mut out = String::with_capacity(32);
             write_escaped(&mut out, self.locale.tr(&v));
-            Child::Text(out.clone())
+            Child::Text(out)
         }).collect();
         self
     }
@@ -60,11 +59,10 @@ impl TableBuilder {
     /// 
     /// > **Внимание!** Значения ячеек не переводятся автоматически!
     pub fn row<T: Display>(mut self, cells: impl IntoIterator<Item = T>) -> Self {
-        let mut out = String::with_capacity(32);
         let row = cells.into_iter().map(|v| {
-            out.clear();
+            let mut out = String::with_capacity(32);
             write_escaped(&mut out, v);
-            Child::Text(out.clone())
+            Child::Text(out)
         }).collect();
         self.rows.push(row);
         self
@@ -81,6 +79,7 @@ impl TableBuilder {
             write!(out, " class=\"{}\"", self.classes).unwrap();
         }
         write!(out, ">").unwrap();
+        let cols = self.header.len();
         if !self.header.is_empty() {
             write!(out, "<thead><tr>").unwrap();
             for cell in self.header {
@@ -93,15 +92,18 @@ impl TableBuilder {
             write!(out, "</tr></thead>").unwrap();
         }
         write!(out, "<tbody>").unwrap();
-
         for row in self.rows {
             write!(out, "<tr>").unwrap();
-            for cell in row {
-                let cell = match cell {
-                    Child::Text(t) => t,
-                    Child::El(el) => el.build(),
-                };
-                write!(out, "<td>{}</td>", cell).unwrap();
+            if row.is_empty() {
+                write!(out, "<td colspan=\"{}\"></td>", cols.max(1)).unwrap();
+            } else {
+                for cell in row {
+                    let cell = match cell {
+                        Child::Text(t) => t,
+                        Child::El(el) => el.build(),
+                    };
+                    write!(out, "<td>{}</td>", cell).unwrap();
+                }
             }
             write!(out, "</tr>").unwrap();
         }
@@ -114,5 +116,7 @@ impl TableBuilder {
 #[derive(Debug)]
 enum Child {
     Text(String),
+    // TODO: используется будущим RowBuilder
+    #[allow(dead_code)]
     El(Element),
 }

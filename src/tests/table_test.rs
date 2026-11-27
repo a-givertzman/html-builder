@@ -200,16 +200,16 @@ fn cells_are_escaped() {
     );
 }
 
-/// Пустой row создаёт пустой tr. Текущее поведение; пустой tr невалиден в HTML.
+/// Пустой row создаёт `td colspan`. 
 #[test]
-fn empty_row_produces_empty_tr() {
+fn empty_row_produces_colspan() {
     let html = TableBuilder::new()
         .row(Vec::<&str>::new())
         .row(["x"])
         .build();
     assert_eq!(
         html,
-        "<table><tbody><tr></tr><tr><td>x</td></tr></tbody></table>"
+        "<table><tbody><tr><td colspan=\"1\"></td></tr><tr><td>x</td></tr></tbody></table>"
     );
 }
 

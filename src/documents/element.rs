@@ -86,6 +86,10 @@ impl Element {
     ///
     /// Add text to the html element 
     pub fn text(mut self, v: impl Display) -> Self {
+        if self.tag.is_void {
+            log::warn!("Element.text | Void tag '{}' can't contain text", self.tag);
+            return self;
+        }
         let mut text = String::with_capacity(32);
         write_escaped(&mut text, self.locale.tr(&v));
         self.child.push(Child::Text(text));
@@ -94,6 +98,10 @@ impl Element {
     ///
     /// Add raw text to the html element 
     pub fn raw(mut self, v: impl Display) -> Self {
+        if self.tag.is_void {
+            log::warn!("Element.raw | Void tag '{}' can't have children", self.tag);
+            return self;
+        }
         self.child.push(Child::Text(v.to_string()));
         self
     }

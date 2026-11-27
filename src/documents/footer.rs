@@ -15,6 +15,11 @@ impl Footer {
         Self(self.0.localize(t))
     }
     ///
+    /// Add id to the Html element
+    pub fn id(self, v: impl Display) -> Self {
+        Self(self.0.id(v))
+    }
+    ///
     /// Add class to the Html element
     pub fn class(self, v: impl Display) -> Self {
         Self(self.0.class(v))
@@ -61,7 +66,7 @@ impl Footer {
     }
     ///
     /// Возвращает Id 
-    pub(super) fn id(&self) -> &str {
+    pub(super) fn get_id(&self) -> &str {
         &self.0.id
     }
     ///

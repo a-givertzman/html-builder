@@ -3,11 +3,12 @@ use sal_core::dbg::Dbg;
 
 use crate::{Translation, colspan, documents::{Document, br, button, div, form, h2, h4, label, strong, table, tbody, td, textarea, th, thead, tr}, tests::chart};
 ///
-/// Testing all basic functioms of the html builder
+/// Testing all basic functions of the html builder
 #[test]
 fn basic() {
     DebugSession::new().filter(LogLevel::Debug).init().unwrap();
-    let css = std::fs::read_to_string("style.css").unwrap();
+    let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let css = std::fs::read_to_string(manifest.join("style.css")).unwrap();
     let dbg = Dbg::own("basic-test");
     log::debug!("{dbg} | css loaded from 'style.css'");
     let translation = vec![
@@ -186,8 +187,8 @@ fn basic() {
             )
         )
         .build();
-    std::fs::File::create("index.html").unwrap();
-    std::fs::write("index.html", html).unwrap();
-    log::debug!("{dbg} | Result html stored into 'index.html'");
+    let path = std::env::temp_dir().join("html-builder-index.html");
+    std::fs::write(&path, html).unwrap();
+    log::debug!("{dbg} | Result html stored into '{}'", path.display());
     log::debug!("{dbg} | All done");
 }

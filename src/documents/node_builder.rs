@@ -1,6 +1,6 @@
 use std::{fmt::{Display, Write}, sync::Arc};
-
 use crate::{TableBuilder, Translation, documents::{Element, ListBuilder, Tag, h1, h2, p}};
+
 ///
 /// Implements all possible content
 #[derive(Debug, Default)]
@@ -19,6 +19,13 @@ impl NodeBuilder {
     /// Добавляем переводы элементу
     pub fn localize(mut self, t: impl Into<Arc<Translation>>) -> Self {
         self.locale = t.into();
+        self
+    }
+    ///
+    /// Set Id to the Html element
+    pub fn id(mut self, v: impl Display) -> Self {
+        self.id.clear();
+        write_escaped(&mut self.id, v);
         self
     }
     ///

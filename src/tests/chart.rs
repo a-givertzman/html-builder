@@ -22,14 +22,14 @@ fn chart() -> Result<String, Box<dyn std::error::Error>> {
         chart
             .draw_series(LineSeries::new(
                 (-50..=50).map(|x| x as f32 / 50.0).map(|x| (x, x * x)),
-                &RED,
+                RED,
             ))?
             .label("y = x^2")
-            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], &RED));
+            .legend(|(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], RED));
         chart
             .configure_series_labels()
-            .background_style(&WHITE.mix(0.8))
-            .border_style(&BLACK)
+            .background_style(WHITE.mix(0.8))
+            .border_style(BLACK)
             .draw()?;
         root.present()?;
     }

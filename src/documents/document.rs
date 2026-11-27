@@ -14,6 +14,7 @@ macro_rules! w {
 #[derive(Debug, Default)]
 pub struct Document {
     locale: Arc<Translation>,
+    lang: String,
     title: String,
     styles: String,
     header: String,
@@ -32,7 +33,18 @@ impl Document {
         self
     }
     ///
-    /// Добавляем титул документу
+    /// Устанавливает язык документа (атрибут lang), по умолчанию `en`
+    /// 
+    /// Синтаксис: `en` / `ru` / `fr`
+    pub fn lang(mut self, v: impl Display) -> Self {
+        self.lang.clear();
+        write_escaped(&mut self.lang, v);
+        self
+    }
+    ///
+    /// Добавляем титул документу.
+    /// 
+    /// Повторный вызов перезапишет ранее заданный титул.
     pub fn title(mut self, v: impl Display) -> Self {
         let mut title = String::with_capacity(32);
         write_escaped(&mut title, self.locale.tr(&v));
@@ -40,9 +52,12 @@ impl Document {
         self
     }
     ///
-    /// Добавляем css стили
+    /// Добавляет css стили.
+    /// 
+    /// Повторный вызов склеит стили через разделитель "\n".
     pub fn style(mut self, css: impl Display) -> Self {
         w!(self.styles, "{}", css);
+        w!(self.styles, "\n");
         self
     }
     ///
@@ -67,8 +82,8 @@ impl Document {
             .localize(self.locale.clone());
         let header: Header = build(header);
         w!(self.header, "<header");
-        if !header.id().is_empty() {
-            w!(self.header, " id=\"{}\"", header.id());
+        if !header.get_id().is_empty() {
+            w!(self.header, " id=\"{}\"", header.get_id());
         }
         if !header.classes().is_empty() {
             w!(self.header, " class=\"{}\"", header.classes());
@@ -86,8 +101,8 @@ impl Document {
             .localize(self.locale.clone());
         let section: Section = build(section);
         w!(self.content, "<section");
-        if !section.id().is_empty() {
-            w!(self.content, " id=\"{}\"", section.id());
+        if !section.get_id().is_empty() {
+            w!(self.content, " id=\"{}\"", section.get_id());
         }
         if !section.classes().is_empty() {
             w!(self.content, " class=\"{}\"", section.classes());
@@ -105,8 +120,8 @@ impl Document {
             .localize(self.locale.clone());
         let footer: Footer = build(footer);
         w!(self.footer, "<footer");
-        if !footer.id().is_empty() {
-            w!(self.footer, " id=\"{}\"", footer.id());
+        if !footer.get_id().is_empty() {
+            w!(self.footer, " id=\"{}\"", footer.get_id());
         }
         if !footer.classes().is_empty() {
             w!(self.footer, " class=\"{}\"", footer.classes());
@@ -116,10 +131,14 @@ impl Document {
     }
     ///
     /// Возвращает скомпилированный документ
-    pub fn build(self) -> String {
+    pub fn build(mut self) -> String {
+        if self.styles.contains("</style") {
+            self.styles = self.styles.replace("</style", "<\\/style");
+            log::warn!("Document.build | We escaped '</style'. If the layout breaks, delete those tags manually and try rendering again.")
+        }
         let mut o = String::with_capacity(2048);
         w!(&mut o,"<!DOCTYPE html>");
-        w!(&mut o,"<html lang=\"en\">");
+        w!(&mut o,"<html lang=\"{}\">", if self.lang.is_empty() { "en" } else { &self.lang });
         w!(&mut o,"<head>");
         w!(&mut o,"<meta charset=\"UTF-8\">");
         w!(&mut o,"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">");
